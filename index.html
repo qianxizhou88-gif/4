@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="canvas:aspect-ratio" content="16:9">
+  <title>作品集 | Portfolio</title>
+  <style>
+    /* ============================================
+       CSS Custom Properties (Seed Tokens)
+       ============================================ */
+    :root {
+      --seed-bg: #0c0c0e;
+      --seed-fg: #f0ece2;
+      --seed-primary: #c9a96e;
+      --seed-accent: #e8d5a3;
+      --seed-surface: #16161a;
+      --seed-radius: 8px;
+
+      --bg: var(--seed-bg);
+      --bg-gradient: #1a1a1e;
+      --surface: var(--seed-surface);
+      --surface-hover: #1e1e24;
+      --fg: var(--seed-fg);
+      --fg-secondary: #8a8578;
+      --fg-muted: #5a5650;
+      --primary: var(--seed-primary);
+      --primary-soft: rgba(201, 169, 110, 0.15);
+      --primary-glow: rgba(201, 169, 110, 0.3);
+      --accent: var(--seed-accent);
+      --border: rgba(255, 255, 255, 0.06);
+      --border-strong: rgba(255, 255, 255, 0.12);
+      --radius: var(--seed-radius);
+      --radius-lg: 16px;
+      --radius-sm: 4px;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+      --font-display: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+      --nav-height: 56px;
+      --progress-height: 4px;
+      --transition-fast: 150ms ease;
+      --transition-normal: 250ms ease;
+      --transition-slow: 400ms ease;
+    }
+
+    /* ============================================
+       Reset & Base
+       ============================================ */
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--fg);
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* ============================================
+       Particle Canvas
+       ============================================ */
+    #particle-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    /* ============================================
+       Navigation Bar
+       ============================================ */
+    .navbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--nav-height);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 24px;
+      background: linear-gradient(180deg, rgba(12,12,14,0.95) 0%, rgba(12,12,14,0.8) 70%, transparent 100%);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      transition: transform var(--transition-normal);
+    }
+
+    .navbar.hidden {
+      transform: translateY(-100%);
+    }
+
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .nav-logo {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      background: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--bg);
+      letter-spacing: 0;
+    }
+
+    .nav-title {
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--fg);
+      letter-spacing: -0.01em;
+    }
+
+    .nav-subtitle {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--fg-secondary);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .nav-center {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .chapter-btn {
+      padding: 6px 14px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--fg-secondary);
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      letter-spacing: 0.02em;
+      font-family: var(--font-sans);
+    }
+
+    .chapter-btn:hover {
+      color: var(--fg);
+      background: var(--surface-hover);
+    }
+
+    .chapter-btn.active {
+      color: var(--primary);
+      border-color: var(--primary-soft);
+      background: var(--primary-soft);
+    }
+
+    .nav-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .zoom-display {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--fg-secondary);
+      min-width: 44px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0;
+    }
+
+    .ctrl-btn {
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--fg-secondary);
+      cursor: pointer;
+      transition: all var(--transition-fast);
+      font-family: var(--font-sans);
+    }
+
+    .ctrl-btn:hover {
+      background: var(--surface-hover);
+      color: var(--fg);
+      border-color: var(--border-strong);
+    }
+
+    .ctrl-btn:active {
+      transform: scale(0.95);
+    }
+
+    .ctrl-btn svg {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* ============================================
+       Viewer Container
+       ============================================ */
+    .viewer-wrapper {
+      position: fixed;
+      top: var(--nav-height);
+      left: 0;
+      right: 0;
+      bottom: var(--progress-height);
+      z-index: 1;
+      overflow: hidden;
+      cursor: grab;
+    }
+
+    .viewer-wrapper.dragging {
+      cursor: grabbing;
+    }
+
+    .viewer-wrapper.zoomed {
+      cursor: grab;
+    }
+
+    .viewer-inner {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      transform-origin: center top;
+      transition: transform 0.1s ease-out;
+      will-change: transform;
+    }
+
+    .viewer-inner.smooth {
+      transition: transform 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+    }
+
+    .portfolio-image {
+      width: auto;
+      height: auto;
+      max-width: none;
+      display: block;
+      opacity: 0;
+      transition: opacity 0.8s ease;
+      image-rendering: auto;
+    }
+
+    .portfolio-image.loaded {
+      opacity: 1;
+    }
+
+    /* ============================================
+       Loading Overlay
+       ============================================ */
+    .loading-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 200;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      transition: opacity 0.6s ease, visibility 0.6s ease;
+    }
+
+    .loading-overlay.fade-out {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    .loading-spinner {
+      width: 40px;
+      height: 40px;
+      border: 2px solid var(--border);
+      border-top-color: var(--primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .loading-text {
+      font-size: 13px;
+      color: var(--fg-secondary);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .loading-progress {
+      width: 120px;
+      height: 2px;
+      background: var(--border);
+      border-radius: 1px;
+      overflow: hidden;
+    }
+
+    .loading-progress-bar {
+      height: 100%;
+      background: var(--primary);
+      border-radius: 1px;
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    /* ============================================
+       Progress Bar
+       ============================================ */
+    .progress-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: var(--progress-height);
+      z-index: 100;
+      background: var(--border);
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--accent));
+      width: 0%;
+      transition: width 0.15s ease;
+      border-radius: 0 2px 2px 0;
+    }
+
+    /* ============================================
+       Chapter Markers (side dots)
+       ============================================ */
+    .chapter-markers {
+      position: fixed;
+      right: 20px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .chapter-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--fg-muted);
+      cursor: pointer;
+      transition: all var(--transition-normal);
+      position: relative;
+    }
+
+    .chapter-dot:hover {
+      background: var(--fg-secondary);
+      transform: scale(1.3);
+    }
+
+    .chapter-dot.active {
+      background: var(--primary);
+      box-shadow: 0 0 8px var(--primary-glow);
+      transform: scale(1.4);
+    }
+
+    .chapter-dot::after {
+      content: attr(data-label);
+      position: absolute;
+      right: 18px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--fg-secondary);
+      white-space: nowrap;
+      opacity: 0;
+      transition: opacity var(--transition-fast);
+      pointer-events: none;
+      letter-spacing: 0.02em;
+    }
+
+    .chapter-dot:hover::after {
+      opacity: 1;
+    }
+
+    /* ============================================
+       Hint Toast
+       ============================================ */
+    .hint-toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      z-index: 80;
+      padding: 10px 20px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 999px;
+      font-size: 12px;
+      color: var(--fg-secondary);
+      letter-spacing: 0.02em;
+      opacity: 0;
+      transition: all var(--transition-slow);
+      pointer-events: none;
+      backdrop-filter: blur(8px);
+    }
+
+    .hint-toast.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ============================================
+       Scrollbar (hidden)
+       ============================================ */
+    ::-webkit-scrollbar {
+      display: none;
+    }
+
+    /* ============================================
+       Responsive
+       ============================================ */
+    @media (max-width: 768px) {
+      .navbar {
+        padding: 0 16px;
+        height: 48px;
+      }
+
+      .nav-subtitle {
+        display: none;
+      }
+
+      .nav-center {
+        gap: 2px;
+      }
+
+      .chapter-btn {
+        padding: 4px 10px;
+        font-size: 11px;
+      }
+
+      .ctrl-btn {
+        width: 28px;
+        height: 28px;
+      }
+
+      .chapter-markers {
+        right: 12px;
+        gap: 12px;
+      }
+
+      .chapter-dot {
+        width: 6px;
+        height: 6px;
+      }
+
+      .chapter-dot::after {
+        display: none;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .nav-center {
+        display: none;
+      }
+
+      .nav-title {
+        font-size: 14px;
+      }
+    }
+
+    /* ============================================
+       Reduced Motion
+       ============================================ */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Loading Overlay -->
+  <div class="loading-overlay" id="loadingOverlay" data-component="loading-overlay">
+    <div class="loading-spinner"></div>
+    <div class="loading-text">加载作品集中</div>
+    <div class="loading-progress">
+      <div class="loading-progress-bar" id="loadingBar"></div>
+    </div>
+  </div>
+
+  <!-- Particle Background -->
+  <canvas id="particle-canvas" data-component="particle-background"></canvas>
+
+  <!-- Navigation -->
+  <nav class="navbar" id="navbar" data-component="navbar">
+    <div class="nav-brand">
+      <div class="nav-logo">Z</div>
+      <div>
+        <div class="nav-title">作品集</div>
+        <div class="nav-subtitle">Portfolio 2024</div>
+      </div>
+    </div>
+
+    <div class="nav-center" id="chapterNav" data-component="chapter-navigation">
+      <button class="chapter-btn active" data-chapter="0">概览</button>
+      <button class="chapter-btn" data-chapter="1">01 产品</button>
+      <button class="chapter-btn" data-chapter="2">02 品牌</button>
+      <button class="chapter-btn" data-chapter="3">03 包装</button>
+      <button class="chapter-btn" data-chapter="4">04 视觉</button>
+      <button class="chapter-btn" data-chapter="5">05 综合</button>
+    </div>
+
+    <div class="nav-controls" data-component="zoom-controls">
+      <button class="ctrl-btn" id="btnZoomOut" title="缩小">
+        <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </button>
+      <span class="zoom-display" id="zoomDisplay">100%</span>
+      <button class="ctrl-btn" id="btnZoomIn" title="放大">
+        <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </button>
+      <button class="ctrl-btn" id="btnReset" title="重置视图">
+        <svg viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Image Viewer -->
+  <main data-component="portfolio-viewer">
+    <div class="viewer-wrapper" id="viewerWrapper" data-component="viewer-wrapper">
+      <div class="viewer-inner" id="viewerInner" data-component="viewer-inner">
+        <img
+          class="portfolio-image"
+          id="portfolioImage"
+          src="portfolio-bg.jpg"
+          alt="作品集"
+          draggable="false"
+        />
+      </div>
+    </div>
+  </main>
+
+  <!-- Chapter Markers (side) -->
+  <div class="chapter-markers" id="chapterMarkers" data-component="chapter-markers">
+    <div class="chapter-dot active" data-chapter="0" data-label="概览"></div>
+    <div class="chapter-dot" data-chapter="1" data-label="01 产品设计"></div>
+    <div class="chapter-dot" data-chapter="2" data-label="02 品牌设计"></div>
+    <div class="chapter-dot" data-chapter="3" data-label="03 包装设计"></div>
+    <div class="chapter-dot" data-chapter="4" data-label="04 视觉设计"></div>
+    <div class="chapter-dot" data-chapter="5" data-label="05 综合设计"></div>
+  </div>
+
+  <!-- Progress Bar -->
+  <div class="progress-bar" data-component="progress-bar">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+
+  <!-- Hint Toast -->
+  <div class="hint-toast" id="hintToast" data-component="hint-toast">Ctrl + 滚轮 缩放 · 拖拽平移</div>
+
+  <script>
+    /* ============================================
+       Configuration
+       ============================================ */
+    const CONFIG = {
+      zoomMin: 0.3,
+      zoomMax: 3.0,
+      zoomStep: 0.15,
+      zoomSmooth: 0.12,
+      panSmooth: 0.1,
+      particleCount: 80,
+      particleMaxSpeed: 0.4,
+      particleMouseRadius: 150,
+      particleMouseForce: 0.03,
+      chapterPositions: [0, 0.02, 0.22, 0.42, 0.62, 0.82],
+      hintDelay: 2500,
+      hintDuration: 3500
+    };
+
+    /* ============================================
+       State
+       ============================================ */
+    const state = {
+      zoom: 1,
+      targetZoom: 1,
+      initialScale: 1,
+      panX: 0,
+      targetPanX: 0,
+      panY: 0,
+      targetPanY: 0,
+      isDragging: false,
+      dragStartX: 0,
+      dragStartY: 0,
+      dragPanStartX: 0,
+      dragPanStartY: 0,
+      currentChapter: 0,
+      isLoading: true,
+      mouseX: 0,
+      mouseY: 0,
+      navbarVisible: true
+    };
+
+    /* ============================================
+       DOM References
+       ============================================ */
+    const dom = {
+      loadingOverlay: document.getElementById('loadingOverlay'),
+      loadingBar: document.getElementById('loadingBar'),
+      particleCanvas: document.getElementById('particle-canvas'),
+      navbar: document.getElementById('navbar'),
+      viewerWrapper: document.getElementById('viewerWrapper'),
+      viewerInner: document.getElementById('viewerInner'),
+      portfolioImage: document.getElementById('portfolioImage'),
+      progressFill: document.getElementById('progressFill'),
+      zoomDisplay: document.getElementById('zoomDisplay'),
+      hintToast: document.getElementById('hintToast'),
+      chapterBtns: document.querySelectorAll('.chapter-btn'),
+      chapterDots: document.querySelectorAll('.chapter-dot')
+    };
+
+    const ctx = dom.particleCanvas.getContext('2d');
+
+    /* ============================================
+       Particle System
+       ============================================ */
+    class Particle {
+      constructor(w, h) {
+        this.w = w;
+        this.h = h;
+        this.reset();
+      }
+
+      reset() {
+        this.x = Math.random() * this.w;
+        this.y = Math.random() * this.h;
+        this.baseX = this.x;
+        this.baseY = this.y;
+        this.vx = (Math.random() - 0.5) * CONFIG.particleMaxSpeed;
+        this.vy = (Math.random() - 0.5) * CONFIG.particleMaxSpeed;
+        this.radius = Math.random() * 1.5 + 0.5;
+        this.alpha = Math.random() * 0.5 + 0.15;
+        this.golden = Math.random() > 0.35;
+        this.pulsePhase = Math.random() * Math.PI * 2;
+        this.pulseSpeed = Math.random() * 0.01 + 0.005;
+      }
+
+      update(mouseX, mouseY, time) {
+        const dx = mouseX - this.x;
+        const dy = mouseY - this.y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+
+        if (dist < CONFIG.particleMouseRadius && dist > 0) {
+          const force = (CONFIG.particleMouseRadius - dist) / CONFIG.particleMouseRadius;
+          this.vx -= (dx / dist) * force * CONFIG.particleMouseForce;
+          this.vy -= (dy / dist) * force * CONFIG.particleMouseForce;
+        }
+
+        this.vx += (this.baseX - this.x) * 0.0008;
+        this.vy += (this.baseY - this.y) * 0.0008;
+        this.vx *= 0.98;
+        this.vy *= 0.98;
+
+        this.x += this.vx;
+        this.y += this.vy;
+
+        this.pulsePhase += this.pulseSpeed;
+        this.currentAlpha = this.alpha * (0.7 + 0.3 * Math.sin(this.pulsePhase));
+
+        if (this.x < -10 || this.x > this.w + 10 || this.y < -10 || this.y > this.h + 10) {
+          this.reset();
+        }
+      }
+
+      draw(ctx) {
+        const r = this.golden ? 201 : 232;
+        const g = this.golden ? 169 : 213;
+        const b = this.golden ? 110 : 163;
+
+        ctx.beginPath();
+        ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${this.currentAlpha})`;
+        ctx.fill();
+
+        if (this.radius > 1.2 && this.currentAlpha > 0.3) {
+          ctx.beginPath();
+          ctx.arc(this.x, this.y, this.radius * 3, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${this.currentAlpha * 0.08})`;
+          ctx.fill();
+        }
+      }
+    }
+
+    let particles = [];
+    let animFrameId;
+
+    function initParticles() {
+      const w = dom.particleCanvas.width = window.innerWidth;
+      const h = dom.particleCanvas.height = window.innerHeight;
+      particles = [];
+      const count = Math.min(CONFIG.particleCount, Math.floor((w * h) / 12000));
+      for (let i = 0; i < count; i++) {
+        particles.push(new Particle(w, h));
+      }
+    }
+
+    function drawConnections() {
+      const maxDist = 120;
+      for (let i = 0; i < particles.length; i++) {
+        for (let j = i + 1; j < particles.length; j++) {
+          const dx = particles[i].x - particles[j].x;
+          const dy = particles[i].y - particles[j].y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < maxDist) {
+            const alpha = (1 - dist / maxDist) * 0.06;
+            ctx.beginPath();
+            ctx.moveTo(particles[i].x, particles[i].y);
+            ctx.lineTo(particles[j].x, particles[j].y);
+            ctx.strokeStyle = `rgba(201, 169, 110, ${alpha})`;
+            ctx.lineWidth = 0.5;
+            ctx.stroke();
+          }
+        }
+      }
+    }
+
+    function animateParticles(time) {
+      ctx.clearRect(0, 0, dom.particleCanvas.width, dom.particleCanvas.height);
+
+      for (const p of particles) {
+        p.update(state.mouseX, state.mouseY, time);
+        p.draw(ctx);
+      }
+
+      drawConnections();
+      animFrameId = requestAnimationFrame(animateParticles);
+    }
+
+    /* ============================================
+       Image Loading
+       ============================================ */
+    function loadImage() {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        let progress = 0;
+        const interval = setInterval(() => {
+          progress = Math.min(progress + Math.random() * 15, 90);
+          dom.loadingBar.style.width = progress + '%';
+        }, 100);
+
+        img.onload = () => {
+          clearInterval(interval);
+          dom.loadingBar.style.width = '100%';
+          dom.portfolioImage.src = img.src;
+
+          // Calculate initial scale to fit image width to viewport
+          const viewW = dom.viewerWrapper.clientWidth;
+          const imgNaturalW = img.naturalWidth || 1920;
+          state.initialScale = Math.min(1, viewW / imgNaturalW);
+          state.zoom = state.initialScale;
+          state.targetZoom = state.initialScale;
+
+          dom.portfolioImage.classList.add('loaded');
+          updateTransform(false);
+          updateZoomRange();
+
+          setTimeout(() => {
+            dom.loadingOverlay.classList.add('fade-out');
+            state.isLoading = false;
+            showHint();
+          }, 400);
+          resolve(img);
+        };
+
+        img.onerror = () => {
+          clearInterval(interval);
+          reject(new Error('Image load failed'));
+        };
+
+        img.src = 'portfolio-bg.jpg';
+      });
+    }
+
+    /* ============================================
+       Zoom & Pan
+       ============================================ */
+    function clampZoom(z) {
+      return Math.max(CONFIG.zoomMin * state.initialScale, Math.min(CONFIG.zoomMax, z));
+    }
+
+    function updateZoomRange() {
+      dom.zoomDisplay.textContent = Math.round(state.targetZoom * 100) + '%';
+    }
+
+    function updateTransform(smooth) {
+      if (smooth) {
+        dom.viewerInner.classList.add('smooth');
+        setTimeout(() => dom.viewerInner.classList.remove('smooth'), 400);
+      }
+      dom.viewerInner.style.transform =
+        `translate(${state.panX}px, ${state.panY}px) scale(${state.zoom})`;
+      dom.zoomDisplay.textContent = Math.round(state.zoom * 100) + '%';
+    }
+
+    function zoomAtPoint(delta, clientX, clientY) {
+      const rect = dom.viewerWrapper.getBoundingClientRect();
+      const cx = clientX - rect.left - rect.width / 2;
+      const cy = clientY - rect.top - rect.height / 2;
+
+      const oldZoom = state.targetZoom;
+      const newZoom = clampZoom(state.targetZoom + delta);
+      const ratio = newZoom / oldZoom;
+
+      state.targetZoom = newZoom;
+      state.targetPanX = cx - (cx - state.targetPanX) * ratio;
+      state.targetPanY = cy - (cy - state.targetPanY) * ratio;
+
+      if (newZoom <= state.initialScale * 1.05) {
+        state.targetPanX = 0;
+        state.targetPanY = 0;
+      }
+    }
+
+    function resetView() {
+      state.targetZoom = state.initialScale;
+      state.targetPanX = 0;
+      state.targetPanY = 0;
+      updateTransform(true);
+    }
+
+    /* ============================================
+       Animation Loop (smooth zoom/pan)
+       ============================================ */
+    function animateTransform() {
+      const dz = state.targetZoom - state.zoom;
+      const dpx = state.targetPanX - state.panX;
+      const dpy = state.targetPanY - state.panY;
+
+      if (Math.abs(dz) > 0.001 || Math.abs(dpx) > 0.5 || Math.abs(dpy) > 0.5) {
+        state.zoom += dz * CONFIG.zoomSmooth;
+        state.panX += dpx * CONFIG.panSmooth;
+        state.panY += dpy * CONFIG.panSmooth;
+        updateTransform(false);
+      }
+
+      requestAnimationFrame(animateTransform);
+    }
+
+    /* ============================================
+       Scroll Handling
+       ============================================ */
+    function handleWheel(e) {
+      e.preventDefault();
+
+      if (state.isLoading) return;
+
+      if (e.ctrlKey || e.metaKey) {
+        const delta = -e.deltaY * 0.003;
+        zoomAtPoint(delta, e.clientX, e.clientY);
+      } else {
+        const zoomThreshold = state.initialScale * 1.05;
+        if (state.targetZoom > zoomThreshold) {
+          state.targetPanY -= e.deltaY * 0.8;
+          const maxPanY = 0;
+          const imgH = dom.portfolioImage.naturalHeight || 56527;
+          const viewH = dom.viewerWrapper.clientHeight;
+          const minPanY = -(imgH * state.targetZoom - viewH);
+          state.targetPanY = Math.max(minPanY, Math.min(maxPanY, state.targetPanY));
+        } else {
+          state.targetPanY -= e.deltaY * 1.5;
+          const imgH = dom.portfolioImage.naturalHeight || 56527;
+          const viewH = dom.viewerWrapper.clientHeight;
+          const maxScroll = imgH * state.initialScale - viewH;
+          const scrollRatio = -state.targetPanY / maxScroll;
+          state.targetPanY = Math.max(-maxScroll, Math.min(0, state.targetPanY));
+          updateProgress(scrollRatio);
+          updateChapter(scrollRatio);
+        }
+      }
+    }
+
+    /* ============================================
+       Drag Handling
+       ============================================ */
+    function onDragStart(e) {
+      if (state.targetZoom <= state.initialScale * 1.05) return;
+      state.isDragging = true;
+      state.dragStartX = e.clientX || (e.touches && e.touches[0].clientX);
+      state.dragStartY = e.clientY || (e.touches && e.touches[0].clientY);
+      state.dragPanStartX = state.targetPanX;
+      state.dragPanStartY = state.targetPanY;
+      dom.viewerWrapper.classList.add('dragging');
+    }
+
+    function onDragMove(e) {
+      if (!state.isDragging) return;
+      e.preventDefault();
+      const cx = e.clientX || (e.touches && e.touches[0].clientX);
+      const cy = e.clientY || (e.touches && e.touches[0].clientY);
+      state.targetPanX = state.dragPanStartX + (cx - state.dragStartX);
+      state.targetPanY = state.dragPanStartY + (cy - state.dragStartY);
+    }
+
+    function onDragEnd() {
+      state.isDragging = false;
+      dom.viewerWrapper.classList.remove('dragging');
+    }
+
+    /* ============================================
+       Progress & Chapter
+       ============================================ */
+    function updateProgress(ratio) {
+      const pct = Math.max(0, Math.min(100, ratio * 100));
+      dom.progressFill.style.width = pct + '%';
+    }
+
+    function updateChapter(ratio) {
+      let chapter = 0;
+      for (let i = CONFIG.chapterPositions.length - 1; i >= 0; i--) {
+        if (ratio >= CONFIG.chapterPositions[i] - 0.05) {
+          chapter = i;
+          break;
+        }
+      }
+      if (chapter !== state.currentChapter) {
+        state.currentChapter = chapter;
+        updateChapterUI(chapter);
+      }
+    }
+
+    function updateChapterUI(chapter) {
+      dom.chapterBtns.forEach((btn, i) => {
+        btn.classList.toggle('active', i === chapter);
+      });
+      dom.chapterDots.forEach((dot, i) => {
+        dot.classList.toggle('active', i === chapter);
+      });
+    }
+
+    function scrollToChapter(chapter) {
+      const ratio = CONFIG.chapterPositions[chapter] || 0;
+      const imgH = dom.portfolioImage.naturalHeight || 56527;
+      const viewH = dom.viewerWrapper.clientHeight;
+      const maxScroll = imgH * state.initialScale - viewH;
+      state.targetPanY = -ratio * maxScroll;
+      state.targetZoom = state.initialScale;
+      state.targetPanX = 0;
+      updateTransform(true);
+      updateProgress(ratio);
+      updateChapterUI(chapter);
+      state.currentChapter = chapter;
+    }
+
+    /* ============================================
+       Hint Toast
+       ============================================ */
+    function showHint() {
+      dom.hintToast.classList.add('visible');
+      setTimeout(() => {
+        dom.hintToast.classList.remove('visible');
+      }, CONFIG.hintDuration);
+    }
+
+    /* ============================================
+       Mouse Tracking (for particles)
+       ============================================ */
+    function onMouseMove(e) {
+      state.mouseX = e.clientX;
+      state.mouseY = e.clientY;
+    }
+
+    /* ============================================
+       Navbar Auto-hide
+       ============================================ */
+    let navbarTimeout;
+    function showNavbar() {
+      dom.navbar.classList.remove('hidden');
+      state.navbarVisible = true;
+      clearTimeout(navbarTimeout);
+      navbarTimeout = setTimeout(() => {
+        if (!state.isDragging && state.targetZoom <= state.initialScale * 1.05) {
+          dom.navbar.classList.add('hidden');
+          state.navbarVisible = false;
+        }
+      }, 3000);
+    }
+
+    /* ============================================
+       Event Listeners
+       ============================================ */
+    function initEvents() {
+      // Scroll / Zoom
+      dom.viewerWrapper.addEventListener('wheel', handleWheel, { passive: false });
+
+      // Drag - Mouse
+      dom.viewerWrapper.addEventListener('mousedown', onDragStart);
+      window.addEventListener('mousemove', (e) => {
+        onDragMove(e);
+        onMouseMove(e);
+        if (state.navbarVisible) showNavbar();
+        else dom.navbar.classList.remove('hidden');
+      });
+      window.addEventListener('mouseup', onDragEnd);
+
+      // Drag - Touch
+      dom.viewerWrapper.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 1) onDragStart(e);
+      }, { passive: true });
+      window.addEventListener('touchmove', (e) => {
+        if (e.touches.length === 1) onDragMove(e);
+        if (e.touches.length > 0) {
+          state.mouseX = e.touches[0].clientX;
+          state.mouseY = e.touches[0].clientY;
+        }
+      }, { passive: true });
+      window.addEventListener('touchend', onDragEnd);
+
+      // Mouse move for particles
+      window.addEventListener('mousemove', onMouseMove);
+
+      // Zoom buttons
+      document.getElementById('btnZoomIn').addEventListener('click', () => {
+        const rect = dom.viewerWrapper.getBoundingClientRect();
+        zoomAtPoint(CONFIG.zoomStep, rect.left + rect.width / 2, rect.top + rect.height / 2);
+      });
+
+      document.getElementById('btnZoomOut').addEventListener('click', () => {
+        const rect = dom.viewerWrapper.getBoundingClientRect();
+        zoomAtPoint(-CONFIG.zoomStep, rect.left + rect.width / 2, rect.top + rect.height / 2);
+      });
+
+      document.getElementById('btnReset').addEventListener('click', resetView);
+
+      // Chapter navigation - buttons
+      dom.chapterBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const ch = parseInt(btn.dataset.chapter);
+          scrollToChapter(ch);
+        });
+      });
+
+      // Chapter navigation - dots
+      dom.chapterDots.forEach(dot => {
+        dot.addEventListener('click', () => {
+          const ch = parseInt(dot.dataset.chapter);
+          scrollToChapter(ch);
+        });
+      });
+
+      // Resize
+      window.addEventListener('resize', () => {
+        dom.particleCanvas.width = window.innerWidth;
+        dom.particleCanvas.height = window.innerHeight;
+        for (const p of particles) {
+          p.w = window.innerWidth;
+          p.h = window.innerHeight;
+        }
+      });
+
+      // Keyboard
+      window.addEventListener('keydown', (e) => {
+        if (e.key === '+' || e.key === '=') {
+          const rect = dom.viewerWrapper.getBoundingClientRect();
+          zoomAtPoint(CONFIG.zoomStep, rect.left + rect.width / 2, rect.top + rect.height / 2);
+        } else if (e.key === '-') {
+          const rect = dom.viewerWrapper.getBoundingClientRect();
+          zoomAtPoint(-CONFIG.zoomStep, rect.left + rect.width / 2, rect.top + rect.height / 2);
+        } else if (e.key === '0') {
+          resetView();
+        }
+      });
+    }
+
+    /* ============================================
+       Init
+       ============================================ */
+    async function init() {
+      initParticles();
+      animateParticles(0);
+      animateTransform();
+      initEvents();
+
+      try {
+        await loadImage();
+      } catch (err) {
+        console.error('Failed to load portfolio image:', err);
+        dom.loadingOverlay.querySelector('.loading-text').textContent = '加载失败，请刷新重试';
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
